@@ -1,0 +1,11 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+
+path: D:/fishsVideos/twofishTrainData # dataset root dir
+train: train/ # train images
+val: val/ # val images
+
+
+
+# Classes
+names:
+  0: fish

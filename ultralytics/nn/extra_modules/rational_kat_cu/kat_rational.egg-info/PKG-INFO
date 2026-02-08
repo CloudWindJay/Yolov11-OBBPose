@@ -1,0 +1,8 @@
+Metadata-Version: 2.1
+Name: kat-rational
+Version: 0.4
+Summary: Rational CUDA extension for KAT
+Author: adamdad
+Author-email: yxy_adadm@qq.com
+
+Rational function w/ CUDA extension for group-wise computation.

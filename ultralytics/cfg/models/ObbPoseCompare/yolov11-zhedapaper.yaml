@@ -1,0 +1,42 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLOv5 object detection model with P3-P5 outputs. For details see https://docs.ultralytics.com/models/yolov5
+
+# Parameters
+nc: 1  # 类别数，请根据你数据更改
+kpt_shape: [6, 3]  # 关键点个数和维度，例如6个关键点，每个(x,y,v)
+
+scales: # model compound scaling constants, i.e. 'model=yolo11n-pose.yaml' will call yolo11.yaml with scale 'n'
+  # [depth, width, max_channels]
+  n: [0.50, 0.25, 1024] # summary: 344 layers, 2908507 parameters, 2908491 gradients, 7.7 GFLOPs
+  s: [0.50, 0.50, 1024] # summary: 344 layers, 9948811 parameters, 9948795 gradients, 23.5 GFLOPs
+  m: [0.50, 1.00, 512] # summary: 434 layers, 20973273 parameters, 20973257 gradients, 72.3 GFLOPs
+  l: [1.00, 1.00, 512] # summary: 656 layers, 26230745 parameters, 26230729 gradients, 91.4 GFLOPs
+  x: [1.00, 1.50, 512] # summary: 656 layers, 58889881 parameters, 58889865 gradients, 204.3 GFLOPs
+
+
+# YOLOv5 v6.0 backbone
+backbone:
+  # [from, repeats, module·, args]
+  - [-1, 1, MobileNetV4ConvSmall, []]  # 4
+  - [-1, 1, SPPF, [512, 5]]  # 5
+  - [-1, 2, C2PSA, [512]] # 6
+
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 3], 1, Concat, [1]]  # cat backbone P4 (索引-1, 3, 假设backbone输出3层)
+  - [-1, 2, C2f, [256]]  # 9 (输出改为256, 匹配论文)
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 2], 1, Concat, [1]]  # cat backbone P3 (索引-1, 2)
+  - [-1, 2, C2f, [128]]  # 12 (P3/8-small, 输出改为128)
+
+  - [-1, 1, GSConv, [128, 3, 2]]  # 输入/输出改为128
+  - [[-1, 9], 1, Concat, [1]]  # cat head P4 (索引-1, 9)
+  - [-1, 2, C2f, [256]]  # 15 (P4/16-medium, 输出改为256)
+
+  - [-1, 1, GSConv, [256, 3, 2]]  # 输入/输出改为256
+  - [[-1, 6], 1, Concat, [1]]  # cat head P5 (索引-1, 6)
+  - [-1, 2, C2f, [512]]  # 18 (P5/32-large, 输出改为512)
+
+  - [[12, 15, 18], 1, OBBPose, [nc, kpt_shape]]  # RTDETRDecoder(P3, P4, P5)
